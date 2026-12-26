@@ -91,4 +91,6 @@ App 首页“最近更新”里的笔记点一下，会直接在 Obsidian 里打
 - 电脑端只支持 Windows，界面只有浅色。
 - 自动发现、后台保活在不同路由器和国产系统上表现可能不同，遇到问题欢迎提 Issue。
 
-第三方组件见 [THIRD_PARTY.md](THIRD_PARTY.md)。
+## 许可
+
+本项目的代码和自绘图片以 [MIT](LICENSE) 许可发布。第三方组件和字体各按自己的许可，见 [THIRD_PARTY.md](THIRD_PARTY.md)。
