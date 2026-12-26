@@ -1,0 +1,31 @@
+{
+  "patterns": [".git/", ".obsidian/workspace.json", ".obsidian/plugins/obsidian-git/", ".obsidian-mobile/workspace*.json", "*.tmp", "~$*", ".DS_Store", "Thumbs.db", ".stversions/", "# 注释", "", "图?.png"],
+  "cases": [
+    {"path": ".git/HEAD", "dir": false, "ignored": true},
+    {"path": ".git", "dir": true, "ignored": true},
+    {"path": ".git", "dir": false, "ignored": false},
+    {"path": "子库/.git/config", "dir": false, "ignored": true},
+    {"path": ".gitignore", "dir": false, "ignored": false},
+    {"path": ".obsidian/workspace.json", "dir": false, "ignored": true},
+    {"path": ".obsidian/workspaces.json", "dir": false, "ignored": false},
+    {"path": ".OBSIDIAN/Workspace.json", "dir": false, "ignored": true},
+    {"path": "备份/.obsidian/workspace.json", "dir": false, "ignored": false},
+    {"path": ".obsidian/plugins/obsidian-git", "dir": true, "ignored": true},
+    {"path": ".obsidian/plugins/obsidian-git/data.json", "dir": false, "ignored": true},
+    {"path": ".obsidian/plugins/calendar/data.json", "dir": false, "ignored": false},
+    {"path": ".obsidian-mobile/workspace-mobile.json", "dir": false, "ignored": true},
+    {"path": ".obsidian-mobile/app.json", "dir": false, "ignored": false},
+    {"path": "笔记/草稿.tmp", "dir": false, "ignored": true},
+    {"path": "笔记/tmp.md", "dir": false, "ignored": false},
+    {"path": "raw/~$报告.docx", "dir": false, "ignored": true},
+    {"path": "a/b/thumbs.DB", "dir": false, "ignored": true},
+    {"path": "图1.png", "dir": false, "ignored": true},
+    {"path": "图12.png", "dir": false, "ignored": false},
+    {"path": ".sync_tmp/x.part", "dir": false, "ignored": true},
+    {"path": "sub/.sync_tmp/x.part", "dir": false, "ignored": false},
+    {"path": ".modu-mirror", "dir": false, "ignored": true},
+    {"path": ".nomedia", "dir": false, "ignored": true},
+    {"path": "图/.nomedia", "dir": false, "ignored": false},
+    {"path": "普通 笔记 #1 & 100%.md", "dir": false, "ignored": false}
+  ]
+}

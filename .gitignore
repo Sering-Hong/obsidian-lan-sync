@@ -1,0 +1,7 @@
+dist/
+build.local.ps1
+server/data/
+android/.gradle/
+android/.kotlin/
+android/**/build/
+android/local.properties

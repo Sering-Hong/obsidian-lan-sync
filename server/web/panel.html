@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨渡</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --canvas:#fdfafa; --ink:#2a1c21; --body:#5d4850; --muted:#735e66; --line:#2a1c2126;
+  --rose:#a43f5b; --rose-press:#87324a; --tint:#f8e4e8; --warn:#8a5300; --ok:#3f8f7f;
+  --serif:"Noto Serif SC","Source Han Serif SC","STZhongsong",serif;
+  --sans:"Segoe UI Variable Text","Segoe UI","HarmonyOS Sans SC","MiSans","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--canvas);color-scheme:light}
+body{min-height:100vh;color:var(--ink);font:15px/1.6 var(--sans);overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px;border-radius:4px}
+/* 插画：白底正片叠底融进页面，整体均匀调淡，线条保持清晰 */
+.art{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.art img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:8% 40%;mix-blend-mode:multiply;opacity:.45;
+  -webkit-mask-image:linear-gradient(90deg,#0006 0 30%,#000 62%);mask-image:linear-gradient(90deg,#0006 0 30%,#000 62%);transition:filter .6s}
+.off .art img{filter:saturate(.25)}
+.art canvas{z-index:1;position:absolute;inset:0;width:100%;height:100%}
+main{display:flex;flex-direction:column;width:min(430px,100%);min-height:100vh;padding:34px 0 26px 48px}
+.brand{font:600 16px/1 var(--serif);letter-spacing:.12em;display:flex;align-items:center;gap:9px}
+.brand svg{width:17px;height:17px;fill:var(--rose)}
+.hero{margin:auto 0;padding:26px 0}
+h1{font:500 42px/1.25 var(--serif);letter-spacing:.02em;white-space:nowrap}
+.sub{color:var(--body);margin-top:10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.acts{display:flex;align-items:center;gap:22px;margin-top:28px}
+.primary{height:48px;padding:0 28px;border-radius:8px;background:var(--rose);color:#fff;font-weight:600;font-size:16px;box-shadow:0 1px 2px #4a263833,0 8px 16px -10px #4a263880}
+.primary:active{background:var(--rose-press)}
+.lk{min-height:40px;color:var(--rose);font-weight:600;white-space:nowrap}
+.lk:hover{text-decoration:underline;text-underline-offset:4px}
+.pair{display:none}.pairing .pair{display:block}.pairing .idle{display:none}
+.pairing dl{display:none}
+.pair h1{font-size:28px}
+.pin{font:400 92px/1.1 var(--serif);letter-spacing:.14em;color:var(--rose);font-variant-numeric:lining-nums tabular-nums;margin:14px 0 12px}
+.bar{height:2px;width:300px;background:var(--line)}
+.bar i{display:block;height:100%;background:var(--rose);transform-origin:left;transition:transform 1s linear}
+.scan{display:flex;gap:18px;align-items:center;margin-top:24px;color:var(--body)}
+.scan img{width:104px;height:104px;mix-blend-mode:multiply}
+.note{display:flex;align-items:center;gap:16px;margin-top:24px;color:var(--warn);font-weight:600}
+.note .lk{color:inherit;text-decoration:underline;text-underline-offset:4px}
+dl{font-size:14px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--line)}
+dt{flex:0 0 74px;color:var(--muted)}
+dd{flex:1;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;padding:6px 12px 6px 0}
+dd small{display:block;font-size:13px;color:var(--muted)}
+.row input{width:100%;height:32px;padding:0 8px;border:1px solid var(--rose);border-radius:6px;background:#fff}
+.toast{position:fixed;left:48px;bottom:26px;background:var(--ink);color:#fff;padding:11px 18px;border-radius:8px;opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s}
+.toast.on{opacity:1;transform:none}
+[hidden]{display:none!important}
+@media (max-width:720px){
+  .art{position:absolute;inset:0 0 auto;height:320px}
+  .art img{object-position:56% 30%;-webkit-mask-image:linear-gradient(#000 78%,#0000);mask-image:linear-gradient(#000 78%,#0000)}
+  main{width:100%;padding:26px 24px}.hero{padding-top:270px}h1{font-size:34px}.pin{font-size:76px}.toast{left:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="art" aria-hidden="true"><img id="art" alt=""><canvas id="petals"></canvas></div>
+<main>
+  <div class="brand"><svg viewBox="0 0 100 100" id="flower"></svg>墨渡</div>
+  <section class="hero" aria-live="polite">
+    <div class="idle">
+      <h1 id="title">正在连接</h1>
+      <p class="sub" id="sub">&nbsp;</p>
+      <div class="acts"><button class="primary" id="pair">配对新设备</button></div>
+    </div>
+    <div class="pair">
+      <h1>在平板上输入</h1>
+      <p class="pin" id="pin"></p>
+      <div class="bar"><i id="bar"></i></div>
+      <p class="sub"><span id="remain"></span>　<button class="lk" id="cancel">取消</button></p>
+      <div class="scan" id="scan"><img id="qr" alt="配对二维码"><span>或者用平板相机<br>扫这个码</span></div>
+    </div>
+    <p class="note" id="fw" hidden>防火墙未放行，平板连不上<button class="lk" id="fwbtn">放行</button></p>
+  </section>
+  <dl>
+    <div class="row"><dt>笔记库</dt><dd id="vault"></dd><button class="lk" id="vaultEdit">更改</button></div>
+    <div class="row"><dt>地址</dt><dd id="addr"></dd></div>
+    <div class="row"><dt>平板</dt><dd id="devices"></dd><button class="lk" id="revoke">解除</button></div>
+    <div class="row"><dt>开机自启</dt><dd id="autoText"></dd><button class="lk" id="auto"></button></div>
+  </dl>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id), key=new URLSearchParams(location.search).get('k');
+$('art').src='/sakura.webp?k='+key;
+$('flower').innerHTML=[0,72,144,216,288].map(a=>`<path transform="rotate(${a} 50 50)" d="M50 48C38 38 34 18 44 3L50 9L56 3C66 18 62 38 50 48Z"/>`).join('');
+let S=null, editing=false, armed=0, qrPin='';
+const mb=b=>b>=1073741824?(b/1073741824).toFixed(2)+' GB':(b/1048576).toFixed(b<1048576?2:0)+' MB';
+const ago=(t,p)=>{if(t===p)return '已配对，还没同步过';const d=S.now-t;return d<60?'刚刚同步过':d<3600?Math.floor(d/60)+' 分钟前同步':d<86400?Math.floor(d/3600)+' 小时前同步':Math.floor(d/86400)+' 天前同步'};
+function set(el,parts){el.replaceChildren(...parts.map(p=>{if(typeof p==='string')return document.createTextNode(p);const e=document.createElement(p[0]);e.textContent=p[1];return e}))}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),3200)}
+async function call(path,opt={}){
+  const r=await fetch('/'+path,{...opt,headers:{'X-Panel-Key':key}}),j=await r.json();
+  if(!r.ok)throw new Error(j.message);S=j;draw();
+}
+const post=(p,body)=>call(p,{method:'POST',body}).catch(e=>toast(e.message));
+function draw(){
+  const ok=S.state==='ready';
+  document.body.classList.toggle('pairing',!!S.pin);document.body.classList.toggle('off',!ok);
+  $('title').textContent={ready:'笔记库已就绪',scanning:'正在整理',vault_missing:S.vault?'找不到笔记库':'先选笔记库'}[S.state];
+  $('sub').textContent=ok?`${S.files.toLocaleString()} 个文件，${mb(S.bytes)}`:S.state==='scanning'?(S.hashTotal?`已检查 ${S.hashDone} / ${S.hashTotal} 个文件`:'正在读取文件列表'):S.vault?S.vault+' 不存在，或所在的盘没有接上':'在下面填上 Obsidian 库所在的文件夹';
+  $('pair').hidden=S.state==='vault_missing';
+  if(S.pin){
+    $('pin').textContent=S.pin;$('bar').style.transform=`scaleX(${S.pinRemain/S.pinTotal})`;
+    $('remain').textContent=`${Math.floor(S.pinRemain/60)}:${String(S.pinRemain%60).padStart(2,'0')} 后失效`;
+    if(qrPin!==S.pin){qrPin=S.pin;$('scan').hidden=!S.addrs.length;$('qr').src=`/qr.png?k=${key}&t=${Date.now()}`}
+  }
+  petals(!!S.pin);
+  $('fw').hidden=S.firewall;
+  if(!editing)set($('vault'),[S.vault||'还没有选']);
+  set($('addr'),S.addrs.length?S.addrs.flatMap((a,i)=>i?[['small',`${a.ip}:${S.port}（${a.name}）`]]:[`${a.ip}:${S.port}`]):['没有连接局域网']);
+  set($('devices'),S.devices.length?S.devices.flatMap(d=>[['div',d.name],['small',ago(d.last_seen,d.paired_at)]]):['还没有配对']);
+  $('revoke').hidden=!S.devices.length;
+  $('autoText').textContent=S.autostart?'已打开':'未打开';$('auto').textContent=S.autostart?'关闭':'打开';
+}
+$('pair').onclick=()=>post('pin');
+$('cancel').onclick=()=>post('pin/cancel');
+$('fwbtn').onclick=()=>{post('firewall');toast('请在系统弹窗里点“是”')};
+$('auto').onclick=()=>post('autostart?on='+(S.autostart?0:1));
+$('revoke').onclick=()=>{ // 二次点击确认
+  if(Date.now()-armed<3000){armed=0;$('revoke').textContent='解除';post('revoke');return}
+  armed=Date.now();$('revoke').textContent='确认解除';setTimeout(()=>{$('revoke').textContent='解除'},3000)};
+$('vaultEdit').onclick=async()=>{
+  if(!editing){editing=true;const i=document.createElement('input');i.type='text';i.value=S.vault;i.placeholder='例如 D:\\Notes';i.setAttribute('aria-label','笔记库路径');
+    i.onkeydown=e=>{if(e.key==='Enter')$('vaultEdit').click();if(e.key==='Escape'){editing=false;$('vaultEdit').textContent='更改';draw()}};
+    $('vault').replaceChildren(i);i.focus();$('vaultEdit').textContent='保存';return}
+  const v=$('vault').firstChild.value;
+  try{await call('vault',{method:'POST',body:JSON.stringify({path:v})});editing=false;$('vaultEdit').textContent='更改';draw()}catch(e){toast(e.message)}
+};
+/* 花瓣只在等待配对时飘落 */
+let raf=0,P=[];
+function petals(on){
+  if(!on||matchMedia('(prefers-reduced-motion:reduce)').matches){cancelAnimationFrame(raf);raf=0;const c=$('petals');c.getContext('2d').clearRect(0,0,c.width,c.height);return}
+  if(raf)return;
+  const c=$('petals'),g=c.getContext('2d'),d=devicePixelRatio;c.width=innerWidth*d;c.height=innerHeight*d;
+  const mk=y=>({x:.35+Math.random()*.7,y,s:7+Math.random()*8,v:.035+Math.random()*.035,a:Math.random()*6.3,w:.4+Math.random()*.7});
+  P=Array.from({length:14},()=>mk(Math.random()));let last=performance.now();
+  (function f(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;g.clearRect(0,0,c.width,c.height);
+    P.forEach((p,i)=>{p.y+=p.v*dt;p.x-=(.018+.012*Math.sin(p.a))*dt;p.a+=p.w*dt;if(p.y>1.05)P[i]=mk(-.05);
+      g.save();g.translate(p.x*c.width,p.y*c.height);g.rotate(p.a);g.scale(d*p.s/20,d*p.s/20*(.45+.55*Math.abs(Math.cos(p.a*.8))));
+      g.beginPath();g.moveTo(0,18);g.bezierCurveTo(-14,8,-14,-12,-5,-20);g.lineTo(0,-14);g.lineTo(5,-20);g.bezierCurveTo(14,-12,14,8,0,18);g.fillStyle='#efb9c5b3';g.fill();g.restore()});
+    raf=requestAnimationFrame(f)})(last);
+}
+async function tick(){
+  try{await call('state')}catch(e){
+    document.body.classList.remove('pairing');document.body.classList.add('off');petals(false);
+    $('title').textContent='墨渡已退出';$('sub').textContent='重新启动程序后再打开面板';$('pair').hidden=true;$('fw').hidden=true}
+  setTimeout(tick,document.hidden?4000:1000)}
+tick();
+</script>
+</body>
+</html>
